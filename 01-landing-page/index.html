@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 自動化顧問 | 讓 AI 為你的餐旅事業加速</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #333; }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="30" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="20" r="0.5" fill="rgba(255,255,255,0.15)"/><circle cx="50" cy="70" r="0.8" fill="rgba(255,255,255,0.08)"/><circle cx="10" cy="80" r="0.6" fill="rgba(255,255,255,0.12)"/><circle cx="90" cy="60" r="0.7" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: 200px;
+            animation: float 20s linear infinite;
+        }
+        @keyframes float { from { transform: translateY(0); } to { transform: translateY(-200px); } }
+        .hero-content { position: relative; z-index: 1; max-width: 800px; padding: 2rem; }
+        .hero h1 { font-size: 3.5rem; color: #fff; margin-bottom: 1rem; line-height: 1.2; }
+        .hero h1 span { background: linear-gradient(90deg, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 1.3rem; color: rgba(255,255,255,0.8); margin-bottom: 2rem; line-height: 1.6; }
+        .btn-primary {
+            display: inline-block; padding: 16px 40px; background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: #fff; text-decoration: none; border-radius: 50px; font-size: 1.1rem; font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(59,130,246,0.4); }
+
+        /* Services */
+        .services { padding: 100px 2rem; background: #f8fafc; }
+        .services h2 { text-align: center; font-size: 2.5rem; margin-bottom: 1rem; color: #0f172a; }
+        .services .subtitle { text-align: center; color: #64748b; font-size: 1.1rem; margin-bottom: 3rem; }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto; }
+        .service-card {
+            background: #fff; padding: 2.5rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            transition: transform 0.3s, box-shadow 0.3s; border: 1px solid #e2e8f0;
+        }
+        .service-card:hover { transform: translateY(-8px); box-shadow: 0 12px 40px rgba(0,0,0,0.1); }
+        .service-icon { font-size: 3rem; margin-bottom: 1.5rem; }
+        .service-card h3 { font-size: 1.4rem; margin-bottom: 1rem; color: #0f172a; }
+        .service-card p { color: #64748b; line-height: 1.7; }
+
+        /* Stats */
+        .stats { padding: 80px 2rem; background: linear-gradient(135deg, #1e3a5f, #0f172a); color: #fff; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; max-width: 1000px; margin: 0 auto; text-align: center; }
+        .stat-number { font-size: 3rem; font-weight: 700; background: linear-gradient(90deg, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-label { margin-top: 0.5rem; color: rgba(255,255,255,0.7); font-size: 1rem; }
+
+        /* Testimonials */
+        .testimonials { padding: 100px 2rem; background: #fff; }
+        .testimonials h2 { text-align: center; font-size: 2.5rem; margin-bottom: 3rem; color: #0f172a; }
+        .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1000px; margin: 0 auto; }
+        .testimonial-card { background: #f8fafc; padding: 2rem; border-radius: 12px; border-left: 4px solid #3b82f6; }
+        .testimonial-card p { font-style: italic; color: #475569; line-height: 1.7; margin-bottom: 1rem; }
+        .testimonial-card .author { font-weight: 600; color: #0f172a; }
+
+        /* CTA */
+        .cta { padding: 100px 2rem; background: linear-gradient(135deg, #3b82f6, #8b5cf6); text-align: center; color: #fff; }
+        .cta h2 { font-size: 2.5rem; margin-bottom: 1rem; }
+        .cta p { font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9; }
+        .btn-white { display: inline-block; padding: 16px 40px; background: #fff; color: #3b82f6; text-decoration: none; border-radius: 50px; font-size: 1.1rem; font-weight: 600; transition: transform 0.3s; }
+        .btn-white:hover { transform: translateY(-3px); }
+
+        /* Footer */
+        footer { padding: 40px 2rem; background: #0f172a; color: rgba(255,255,255,0.6); text-align: center; }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .hero p { font-size: 1rem; }
+            .services h2, .testimonials h2, .cta h2 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <div class="hero-content">
+            <h1>用 <span>AI 自動化</span> 讓你的餐旅事業<span>翻倍成長</span></h1>
+            <p>我們專為餐飲與旅宿業打造 AI 解決方案。從訂位管理、客戶回覆到行銷內容，全部自動化處理。</p>
+            <a href="#contact" class="btn-primary">免費諮詢 30 分鐘</a>
+        </div>
+    </section>
+
+    <section class="services">
+        <h2>我們的服務</h2>
+        <p class="subtitle">針對餐旅業的三大 AI 解決方案</p>
+        <div class="services-grid">
+            <div class="service-card">
+                <div class="service-icon">🤖</div>
+                <h3>智慧客服機器人</h3>
+                <p>24 小時自動回覆客戶問題。支援 LINE、Facebook、Instagram 多平台，處理訂位、菜單查詢、營業時間等常見問題。</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">📊</div>
+                <h3>營運數據儀表板</h3>
+                <p>即時掌握營收、訂單量、客戶滿意度。AI 自動分析趨勢，預測尖峰時段，最佳化排班與備料。</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">✍️</div>
+                <h3>行銷內容自動化</h3>
+                <p>AI 自動產出社群貼文、電子報、廣告文案。根據你的品牌聲音和目標客群，量身打造每一篇內容。</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="stats-grid">
+            <div><div class="stat-number">50+</div><div class="stat-label">服務餐旅品牌</div></div>
+            <div><div class="stat-number">85%</div><div class="stat-label">客服自動化率</div></div>
+            <div><div class="stat-number">3x</div><div class="stat-label">行銷效率提升</div></div>
+            <div><div class="stat-number">24/7</div><div class="stat-label">全天候運作</div></div>
+        </div>
+    </section>
+
+    <section class="testimonials">
+        <h2>客戶好評</h2>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <p>「導入 AI 客服後，我們的 LINE 回覆時間從 2 小時縮短到 30 秒。客戶滿意度提升了 40%。」</p>
+                <div class="author">— 陳老闆，台中日式料理</div>
+            </div>
+            <div class="testimonial-card">
+                <p>「行銷內容自動化幫我每週省下 10 小時。現在 AI 幫我寫的貼文互動率比我自己寫的還高。」</p>
+                <div class="author">— 林經理，墾丁民宿</div>
+            </div>
+            <div class="testimonial-card">
+                <p>「數據儀表板讓我第一次看懂自己的營運數字。現在我能根據數據做決策，不再靠感覺。」</p>
+                <div class="author">— 王主廚，台北義式餐廳</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta" id="contact">
+        <h2>準備好讓 AI 為你工作了嗎？</h2>
+        <p>免費 30 分鐘諮詢，了解 AI 如何為你的餐旅事業創造價值</p>
+        <a href="mailto:hello@ai-hospitality.tw" class="btn-white">立即預約諮詢</a>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 AI 餐旅自動化顧問. All rights reserved.</p>
+    </footer>
+</body>
+</html>
