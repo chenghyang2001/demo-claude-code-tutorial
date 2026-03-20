@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 餐旅趨勢情報站 | 內部工具</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a202c; }
+
+        /* Sidebar */
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 260px; background: #1e293b; color: #e2e8f0; padding: 1.5rem;
+            display: flex; flex-direction: column; position: fixed; height: 100vh; overflow-y: auto;
+        }
+        .sidebar-logo { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.3rem; color: #fff; }
+        .sidebar-subtitle { font-size: 0.8rem; color: #64748b; margin-bottom: 2rem; }
+        .nav-section { font-size: 0.7rem; text-transform: uppercase; color: #475569; margin: 1.5rem 0 0.5rem; letter-spacing: 1px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px;
+            cursor: pointer; transition: background 0.2s; color: #94a3b8; font-size: 0.9rem;
+        }
+        .nav-item:hover, .nav-item.active { background: #334155; color: #fff; }
+        .nav-icon { font-size: 1.1rem; }
+        .team-info { margin-top: auto; padding: 1rem; background: #334155; border-radius: 8px; font-size: 0.8rem; }
+        .team-info .name { color: #fff; font-weight: 600; }
+        .team-info .role { color: #64748b; }
+
+        /* Main */
+        .main { flex: 1; margin-left: 260px; padding: 2rem; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .page-header h1 { font-size: 1.8rem; color: #0f172a; }
+        .header-actions { display: flex; gap: 1rem; }
+        .btn { padding: 10px 20px; border-radius: 8px; border: none; font-size: 0.9rem; cursor: pointer; font-weight: 500; transition: all 0.2s; }
+        .btn-primary { background: #3b82f6; color: #fff; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-outline { background: #fff; color: #475569; border: 1px solid #cbd5e1; }
+        .btn-outline:hover { background: #f1f5f9; }
+        .last-update { font-size: 0.8rem; color: #64748b; margin-top: 0.3rem; }
+
+        /* Stats Row */
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #fff; padding: 1.5rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        .stat-card .label { font-size: 0.8rem; color: #64748b; margin-bottom: 0.5rem; }
+        .stat-card .value { font-size: 2rem; font-weight: 700; color: #0f172a; }
+        .stat-card .change { font-size: 0.8rem; margin-top: 0.3rem; }
+        .stat-card .change.up { color: #16a34a; }
+        .stat-card .change.down { color: #dc2626; }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; }
+        .tab { padding: 12px 24px; cursor: pointer; font-size: 0.95rem; color: #64748b; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
+        .tab:hover { color: #0f172a; }
+        .tab.active { color: #3b82f6; border-bottom-color: #3b82f6; font-weight: 600; }
+
+        /* News Cards */
+        .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 1.5rem; }
+        .news-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+        .news-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .news-card-header { padding: 1.5rem 1.5rem 0; }
+        .news-category { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.8rem; }
+        .cat-tech { background: #dbeafe; color: #1d4ed8; }
+        .cat-trend { background: #fce7f3; color: #be185d; }
+        .cat-case { background: #d1fae5; color: #065f46; }
+        .cat-tool { background: #fef3c7; color: #92400e; }
+        .news-card h3 { font-size: 1.1rem; line-height: 1.4; color: #0f172a; margin-bottom: 0.5rem; }
+        .news-card .source { font-size: 0.8rem; color: #94a3b8; }
+        .news-card-body { padding: 1rem 1.5rem; }
+        .news-card-body p { font-size: 0.9rem; color: #475569; line-height: 1.6; }
+        .news-card-footer { padding: 1rem 1.5rem; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+        .content-ideas { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .idea-tag { padding: 4px 8px; background: #f1f5f9; border-radius: 4px; font-size: 0.75rem; color: #475569; cursor: pointer; transition: background 0.2s; }
+        .idea-tag:hover { background: #3b82f6; color: #fff; }
+        .relevance { font-size: 0.8rem; font-weight: 600; }
+        .relevance.high { color: #16a34a; }
+        .relevance.medium { color: #d97706; }
+
+        /* Content Panel */
+        .content-panel { background: #fff; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-top: 2rem; }
+        .content-panel h2 { font-size: 1.3rem; margin-bottom: 1rem; color: #0f172a; }
+        .pillar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+        .pillar-card { padding: 1.2rem; border: 2px solid #e2e8f0; border-radius: 10px; transition: border-color 0.2s; cursor: pointer; }
+        .pillar-card:hover { border-color: #3b82f6; }
+        .pillar-card .pillar-name { font-weight: 600; color: #0f172a; margin-bottom: 0.5rem; }
+        .pillar-card .pillar-desc { font-size: 0.85rem; color: #64748b; line-height: 1.5; }
+        .pillar-card .pillar-count { margin-top: 0.5rem; font-size: 0.8rem; color: #3b82f6; font-weight: 600; }
+
+        @media (max-width: 1024px) { .sidebar { display: none; } .main { margin-left: 0; } .stats-row { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { .news-grid { grid-template-columns: 1fr; } .stats-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">AI 餐旅情報站</div>
+            <div class="sidebar-subtitle">內部團隊工具</div>
+
+            <div class="nav-section">主要功能</div>
+            <div class="nav-item active"><span class="nav-icon">📰</span> AI 新聞動態</div>
+            <div class="nav-item"><span class="nav-icon">💡</span> 內容靈感</div>
+            <div class="nav-item"><span class="nav-icon">📊</span> 競品追蹤</div>
+            <div class="nav-item"><span class="nav-icon">📅</span> 內容排程</div>
+
+            <div class="nav-section">資源</div>
+            <div class="nav-item"><span class="nav-icon">📋</span> 案例庫</div>
+            <div class="nav-item"><span class="nav-icon">🎨</span> 素材庫</div>
+            <div class="nav-item"><span class="nav-icon">⚙️</span> 設定</div>
+
+            <div class="team-info">
+                <div class="name">AI 餐旅自動化顧問</div>
+                <div class="role">團隊共用 | 5 人</div>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="page-header">
+                <div>
+                    <h1>AI 新聞動態</h1>
+                    <div class="last-update">最後更新：2026-03-21 06:00 | 自動收集 12 筆</div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline" onclick="refreshNews()">重新整理</button>
+                    <button class="btn btn-primary" onclick="generateReport()">匯出週報</button>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="label">本週 AI 新聞</div>
+                    <div class="value">47</div>
+                    <div class="change up">+12% vs 上週</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">餐旅相關</div>
+                    <div class="value">12</div>
+                    <div class="change up">+3 篇</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">可用內容靈感</div>
+                    <div class="value">8</div>
+                    <div class="change">待轉換</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">本週已發布</div>
+                    <div class="value">5</div>
+                    <div class="change up">目標 7 篇</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" onclick="setTab(this, 'all')">全部新聞</div>
+                <div class="tab" onclick="setTab(this, 'tech')">技術趨勢</div>
+                <div class="tab" onclick="setTab(this, 'case')">餐旅案例</div>
+                <div class="tab" onclick="setTab(this, 'tool')">工具更新</div>
+            </div>
+
+            <div class="news-grid" id="newsGrid"></div>
+
+            <div class="content-panel">
+                <h2>本週內容主軸建議</h2>
+                <div class="pillar-grid">
+                    <div class="pillar-card">
+                        <div class="pillar-name">AI 訂位管理趨勢</div>
+                        <div class="pillar-desc">多家連鎖餐廳導入 AI 訂位系統，客戶等候時間降低 60%。可做案例分析 + 我們的解決方案對比。</div>
+                        <div class="pillar-count">3 篇相關新聞</div>
+                    </div>
+                    <div class="pillar-card">
+                        <div class="pillar-name">LINE AI 客服實戰</div>
+                        <div class="pillar-desc">LINE 官方推出 AI 自動回覆升級版。可做教學文 + 我們的進階客製化服務差異。</div>
+                        <div class="pillar-count">2 篇相關新聞</div>
+                    </div>
+                    <div class="pillar-card">
+                        <div class="pillar-name">民宿自動化經營</div>
+                        <div class="pillar-desc">日本民宿業大量導入 AI 管理系統。可做國際趨勢報導 + 台灣在地化建議。</div>
+                        <div class="pillar-count">4 篇相關新聞</div>
+                    </div>
+                    <div class="pillar-card">
+                        <div class="pillar-name">AI 菜單與定價</div>
+                        <div class="pillar-desc">AI 動態定價在餐飲業的應用。可做分析文 + 中小型餐廳適用的簡單版方案。</div>
+                        <div class="pillar-count">2 篇相關新聞</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    const newsData = [
+        {
+            title: "LINE 推出 AI 自動回覆 3.0：餐飲業者可免費試用",
+            source: "iThome | 2026-03-21",
+            category: "tool", catLabel: "工具更新",
+            summary: "LINE 官方宣布 AI 自動回覆升級版，新增菜單推薦、訂位確認、多語言支援三大功能。餐飲業者可免費試用 3 個月。",
+            ideas: ["教學文", "比較分析", "客戶案例"],
+            relevance: "high", relevanceLabel: "高度相關"
+        },
+        {
+            title: "全聯導入 AI 預測系統，食材浪費減少 35%",
+            source: "數位時代 | 2026-03-20",
+            category: "case", catLabel: "餐旅案例",
+            summary: "全聯與 AI 新創合作，用機器學習預測各門市的食材需求量。上線 3 個月後，食材報廢率從 12% 降至 7.8%。",
+            ideas: ["案例分析", "中小型適用方案", "ROI 計算"],
+            relevance: "high", relevanceLabel: "高度相關"
+        },
+        {
+            title: "Google Gemini 3 Pro 支援餐廳菜單 OCR + 多語翻譯",
+            source: "TechCrunch | 2026-03-20",
+            category: "tech", catLabel: "技術趨勢",
+            summary: "Gemini 3 Pro 新增餐廳菜單專屬 OCR 功能，可自動辨識菜單圖片並翻譯成 40 種語言。觀光區餐廳可直接導入。",
+            ideas: ["功能介紹", "觀光餐廳應用", "教學影片"],
+            relevance: "high", relevanceLabel: "高度相關"
+        },
+        {
+            title: "日本旅館業 AI 管理系統市場年成長 45%",
+            source: "日經亞洲 | 2026-03-19",
+            category: "trend", catLabel: "產業趨勢",
+            summary: "日本旅館業 AI 管理系統市場規模達 1,200 億日圓。主要應用在訂房管理、客房清潔排程、顧客評價分析。",
+            ideas: ["國際趨勢", "台灣比較", "機會分析"],
+            relevance: "medium", relevanceLabel: "中度相關"
+        },
+        {
+            title: "Claude Code 推出 Cowork 功能：非技術人員也能建立 AI 工具",
+            source: "Anthropic Blog | 2026-03-19",
+            category: "tool", catLabel: "工具更新",
+            summary: "Anthropic 發布 Claude Cowork，讓不會寫程式的人也能用自然語言建立自動化工具。餐旅業者可自行建立訂位管理系統。",
+            ideas: ["教學文", "實作示範", "客戶自助"],
+            relevance: "high", relevanceLabel: "高度相關"
+        },
+        {
+            title: "Uber Eats 用 AI 優化外送路線，送達時間縮短 18%",
+            source: "Reuters | 2026-03-18",
+            category: "case", catLabel: "餐旅案例",
+            summary: "Uber Eats 導入新一代 AI 路線規劃系統，結合即時交通、天氣、訂單密度等因素，平均送達時間從 32 分鐘降至 26 分鐘。",
+            ideas: ["外送趨勢", "餐廳配合策略", "效率分析"],
+            relevance: "medium", relevanceLabel: "中度相關"
+        },
+        {
+            title: "OpenAI 推出 ChatGPT for Business 餐飲版",
+            source: "OpenAI Blog | 2026-03-18",
+            category: "tool", catLabel: "工具更新",
+            summary: "ChatGPT for Business 新增餐飲業專屬模板，包含菜單生成、顧客回覆、行銷文案、員工訓練教材四大功能。",
+            ideas: ["競品分析", "功能比較", "我們的差異"],
+            relevance: "high", relevanceLabel: "高度相關"
+        },
+        {
+            title: "台北米其林餐廳導入 AI 預約系統，no-show 率降至 2%",
+            source: "聯合報 | 2026-03-17",
+            category: "case", catLabel: "餐旅案例",
+            summary: "3 家台北米其林餐廳聯合導入 AI 預約管理系統，透過自動提醒、候補遞補、信用卡預授權，將 no-show 率從 15% 降至 2%。",
+            ideas: ["成功案例", "導入流程", "ROI 分析"],
+            relevance: "high", relevanceLabel: "高度相關"
+        }
+    ];
+
+    let currentTab = 'all';
+
+    function renderNews() {
+        const grid = document.getElementById('newsGrid');
+        const filtered = currentTab === 'all' ? newsData :
+            currentTab === 'trend' ? newsData.filter(n => n.category === 'trend' || n.category === 'tech') :
+            newsData.filter(n => n.category === currentTab);
+
+        grid.innerHTML = filtered.map(n => `
+            <div class="news-card">
+                <div class="news-card-header">
+                    <span class="news-category cat-${n.category}">${n.catLabel}</span>
+                    <h3>${n.title}</h3>
+                    <div class="source">${n.source}</div>
+                </div>
+                <div class="news-card-body">
+                    <p>${n.summary}</p>
+                </div>
+                <div class="news-card-footer">
+                    <div class="content-ideas">
+                        ${n.ideas.map(i => `<span class="idea-tag">${i}</span>`).join('')}
+                    </div>
+                    <span class="relevance ${n.relevance}">${n.relevanceLabel}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function setTab(el, tab) {
+        currentTab = tab;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        renderNews();
+    }
+
+    function refreshNews() {
+        alert('正在從 AI 新聞來源重新收集...\n\n實際版本會呼叫 n8n webhook 觸發新聞收集工作流。');
+    }
+
+    function generateReport() {
+        alert('正在生成本週 AI 餐旅趨勢週報...\n\n實際版本會呼叫 weekly-ai-report Skill 產出 Word + PPT。');
+    }
+
+    renderNews();
+    </script>
+</body>
+</html>
